@@ -850,14 +850,14 @@ tools.draw={
 
 local qrCanvas
 local pixelColor={
-    [-4]={COLOR.HEX"FFF0F0FF"},
-    [-3]={COLOR.HEX"F0F0FFFF"},
-    [-2]={COLOR.HEX"F0FFF0FF"},
-    [-1]={COLOR.HEX"FFFFFFFF"},
-    [1]={COLOR.HEX"000000FF"},
-    [2]={COLOR.HEX"004000FF"},
-    [3]={COLOR.HEX"000040FF"},
-    [4]={COLOR.HEX"400000FF"},
+    [-4]={CLR.HEX"FFF0F0FF"},
+    [-3]={CLR.HEX"F0F0FFFF"},
+    [-2]={CLR.HEX"F0FFF0FF"},
+    [-1]={CLR.HEX"FFFFFFFF"},
+    [1]={CLR.HEX"000000FF"},
+    [2]={CLR.HEX"004000FF"},
+    [3]={CLR.HEX"000040FF"},
+    [4]={CLR.HEX"400000FF"},
 }
 tools.qr={
     help="生成二维码图片\n例：#qr Techmino好玩",
@@ -876,7 +876,7 @@ tools.qr={
         GC.scale(k)
         for x=1,w do
             for y=1,w do
-                GC.setColor(pixelColor[res[x][y]] or COLOR.P)
+                GC.setColor(pixelColor[res[x][y]] or CLR.l3MbbSS)
                 GC.rectangle('fill',x-1,y-1,1,1)
             end
         end
