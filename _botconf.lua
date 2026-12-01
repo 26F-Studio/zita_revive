@@ -24,9 +24,10 @@ local conf={
     },
     groupTask={ -- 在群聊中默认启用的任务列表
         {'root',              0},
-        {'group_join_welcome',1},
-        {'tool',              2},
-        {'zictionary',        3},
+        {'ignore',            1},
+        {'group_join_welcome',2},
+        {'tool',              3},
+        {'zictionary',        4},
         {'bilishare',         99},
     },
     extraTask={ -- 要启用的额外任务的会话列表
