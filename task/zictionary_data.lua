@@ -230,7 +230,7 @@ local main={
     {
         word="tsa;方块研究奖;研究奖;年度颁奖",
         title="方块研究奖 (Tetris Study Awards)",
-        text="创办于2023年，是中国方块社区的年度颁奖活动，记录和表彰每年的优秀玩家与出色成绩。活动由flore举办，欢迎联系主办方了解更多信息或投稿奖项提名",
+        text="创办于2023年，是中国方块社区的年度颁奖活动，记录和表彰每年的优秀玩家与出色成绩。活动由flore举办，欢迎联系主办方了解更多信息或投稿奖项提名\n另见 #奖金池",
         link="tetriswiki.cn/p/TSA",
     },
     {
@@ -1884,7 +1884,7 @@ local contributor={
     -- },
     {
         word="T056;flore;風洛霊;風洛霊flore",
-        text="T056.flore，目前主办各项中文社区方块赛事，主办年度奖项活动，活跃编辑方块中文维基，制作了Techmino的配音",
+        text="T056.flore，目前主办各项中文社区方块赛事，主办年度奖项活动，方块中文维基总主编，制作了Techmino的配音",
         detail=CQ.img(Config.extraData.imgPath.."pay_flore.png"),
         link="space.bilibili.com/1223403016",
     },
