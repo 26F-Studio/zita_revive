@@ -1883,7 +1883,7 @@ local contributor={
     --     text="T0210，制作了Techmino的插图、配音",
     -- },
     {
-        word="T056;flore;風洛霊;風洛霊flore;妈妈",
+        word="T056;flore;風洛霊;風洛霊flore",
         text="T056.flore，目前主办各项中文社区方块赛事，主办年度奖项活动，活跃编辑方块中文维基，制作了Techmino的配音",
         detail=CQ.img(Config.extraData.imgPath.."pay_flore.png"),
         link="space.bilibili.com/1223403016",
