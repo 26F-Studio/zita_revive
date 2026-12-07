@@ -142,7 +142,7 @@ local utils={
         text=CQ.img(Config.extraData.imgPath.."pay_z.png"),
     },
     {
-        word="奖金池;奖金;flore收款码",
+        word="赛事赞助;联赛赞助;奖金池",
         text=CQ.img(Config.extraData.imgPath.."pay_flore.png"),
     },
     {
@@ -201,19 +201,19 @@ local main={
     {
         word="tsl;方块研究联赛;研究联赛",
         title="俄罗斯方块研究联赛 (Tetris Study League)",
-        text="创办于2019年春，是国内历史最久规格最高的现代对战赛事，目前每季度在TETR.IO举办。欢迎加入联赛群762189914报名和了解赛事的更多信息",
+        text="创办于2019年春，是国内历史最久规格最高的现代对战赛事，目前每季度在TETR.IO举办。欢迎加入联赛群762189914报名和了解赛事的更多信息\n另见 #赛事赞助",
         link="tetriswiki.cn/p/TSL",
     },
     {
         word="pptn;ppt比赛;ppt2比赛",
         title="PPT2全国锦标赛 (PPT National)",
-        text="创办于2021年，是一年一度的中国PPT2赛事。欢迎加入联赛群762189914或延迟块比赛群102111599报名和了解赛事的更多信息",
+        text="创办于2021年，是一年一度的中国PPT2赛事。欢迎加入联赛群762189914或延迟块比赛群102111599报名和了解赛事的更多信息\n另见 #赛事赞助",
         link="tetriswiki.cn/p/PPTN",
     },
     {
         word="tecn;tec比赛;te:c比赛;效应比赛",
         title="TE:C全国锦标赛 (TE:C National)",
-        text="创办于2021年，是一年一度的中国TE:C赛事。欢迎加入联赛群762189914或延迟块比赛群102111599报名和了解赛事的更多信息",
+        text="创办于2021年，是一年一度的中国TE:C赛事。欢迎加入联赛群762189914或延迟块比赛群102111599报名和了解赛事的更多信息\n另见 #赛事赞助",
         link="tetriswiki.cn/p/TECN",
     },
     {
