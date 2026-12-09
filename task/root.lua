@@ -12,7 +12,7 @@ for _,v in next,{
     'ipairs','pairs','pcall','xpcall',
     'Time','Sleep','CQ',
     'math','string','table',
-    'MATH','STRING','TABLE','GC','FILE','TASK',
+    'MATH','STRING','TABLE','GC','FILE','TASK','LOG',
     'Config','SessionMap','Bot','Session','Emoji',
 } do codeEnv[v]=_G[v] end
 codeEnv.os={
