@@ -486,14 +486,17 @@ function Session:removeTask_id(id)
         if self.taskList[i].id==id then
             LOG('info',"Task removed: "..id)
             rem(self.taskList,i)
+            self.data[id]=nil
             return
         end
     end
 end
 function Session:removeAllTask()
-    for id,task in next,self.taskList do
+    for i=#self.taskList,1,-1 do
+        local task=self.taskList[i]
         if task.prio>0 then
-            self.taskList[id]=nil
+            rem(self.taskList,i)
+            self.data[task.id]=nil
         end
     end
     LOG('info',"All user tasks cleared")
