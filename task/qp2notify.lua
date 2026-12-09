@@ -38,22 +38,19 @@ TABLE.updateMissing(param,{
     room='X-QP', -- 监听的公开房间；所有订阅群共享
     sendInterval=2, -- 每群最短发送间隔，1~3600秒
     filter_default={ -- 默认配置
-        announcement=false, -- 其他系统公告
         worldRecord=true, -- 世界纪录
         gift=false, -- 赠送会员
+        share=false, -- 成绩分享
+        join=false, -- 加入房间
+        leave=false, -- 离开房间
     },
     filter={
         -- QQ群号；没写的项都按false处理。
-        -- [111111]={announcement=false,worldRecord=true,gift=true},
-        -- [222222]={announcement=true,worldRecord=true,gift=false},
+        -- [111111]={worldRecord=true,gift=true},
+        -- [222222]={...},
     },
 })
 --------------------------------------------------------------
-
-local function getGroupFilter(S)
-    local filter=param.filter[S.id] or param.filter_default
-    if filter and (filter.gift or filter.worldRecord or filter.announcement) then return filter end
-end
 
 local function refreshLease(path,create)
     -- 续租只打开已有文件，不能把工作线程删除的停机标记重新创建；shell守护读取mtime。
@@ -89,17 +86,35 @@ local function stopWorker()
     end
 end
 
-local function plainCQ(text)
-    return (text:gsub('&','&amp;'):gsub('%[','&#91;'):gsub('%]','&#93;'))
+-- 最终文案模板：返回正文、群开关键。这里只呈现子线程已分析好的事件。
+local function formatEvent(event)
+    if type(event)~='table' then return end
+    local typ=event.type
+    if typ=='share' then
+        local text=(event.user or '神秘人')..' 分享成绩：'..MATH.roundUnit(event.alt,.1)..' m (F'..event.floor..')'
+        if #event.mods>0 then text=text..'\nMOD：'..table.concat(event.mods," ") end
+        return 'worldRecord',text -- TODO: debug
+        -- return 'share',text
+    elseif typ=='join' then
+        return 'join',(event.user or '神秘人')..' 加入了房间'
+    elseif typ=='leave' then
+        return 'leave',(event.user or '神秘人')..' 离开了房间'
+    elseif typ=='wr' then
+        local text=(event.user or '神秘人')..' 刷新了世界纪录！'
+        if type(event.text)=='string' and event.text~='' then text=text..'\n'..event.text end
+        return 'wr',text -- 保留现有群配置的开关名称。
+    elseif typ=='gift' then
+        return 'gift',(event.sender or '神秘人')..' 向 '..(event.target or '神秘人')..' 赠送了会员'
+    else
+        return 'unknown',JSON.encode(event)
+    end
 end
 
 local function enqueue(event)
-    if (event.type~='gift' and event.type~='worldRecord' and event.type~='announcement') or
-        type(event.text)~='string' or event.text=='' or #event.text>16000 then
-        return
-    end
+    local typ,content=formatEvent(event)
+    if not content or #content>16000 then return end
     local now=Time()
-    local key=event.type..'\n'..event.text
+    local key=typ..'\n'..content
     if seen[key] and now-seen[key]<60 then return end
     local count=0
     for k,t in pairs(seen) do
@@ -107,16 +122,17 @@ local function enqueue(event)
     end
     if count>=256 then seen={} end
     seen[key]=now
-    local text=plainCQ("[QP2房间广播]"..event.text)
+    local text="[QP2房间广播]"..content
     for uid,D in pairs(groupSet) do
         local S=SessionMap[uid]
-        local filter=S and getGroupFilter(S)
-        if S and not S.priv and S.data.qp2notify==D and filter and filter[event.type]==true then
-            if #D.queue>=100 then
-                table.remove(D.queue,1)
-                if S:lock('qp_queue_full',60) then LOG('warn',uid..' QP播报队列已满，丢弃最旧公告') end
+        if S and not S.priv and S.data.qp2notify==D then
+            if (param.filter[S.id] or param.filter_default)[typ] then
+                if #D.queue>=100 then
+                    table.remove(D.queue,1)
+                    if S:lock('qp_queue_full',60) then LOG('warn',uid..' QP播报队列已满，丢弃最旧公告') end
+                end
+                D.queue[#D.queue+1]={text=text,time=now,type=typ}
             end
-            D.queue[#D.queue+1]={text=text,time=now,type=event.type}
         end
     end
 end
@@ -127,7 +143,7 @@ local function updateWorker()
         local item=worker.channel:pop()
         if not item then break end
         if item.kind=='message' then
-            enqueue(item)
+            enqueue(item.text)
         elseif item.kind=='fatal' then
             LOG('warn','QP播报停止：'..tostring(item.text))
         elseif item.kind=='status' then
@@ -153,11 +169,11 @@ local function updateGroups()
     local now=Time()
     for uid,D in pairs(groupSet) do
         local S=SessionMap[uid]
-        local filter=S and getGroupFilter(S)
+        local filter=S and param.filter[S.id]
         if not S or S.priv or S.data.qp2notify~=D or not filter then
             groupSet[uid]=nil
         else
-            while D.queue[1] and (now-D.queue[1].time>300 or filter[D.queue[1].type]~=true) do table.remove(D.queue,1) end
+            while D.queue[1] and (now-D.queue[1].time>300 or (filter or param.filter_default)[D.queue[1].type]~=true) do table.remove(D.queue,1) end
             if Bot.state=='running' and D.queue[1] and now-D.lastSend>=param.sendInterval then
                 local item=table.remove(D.queue,1)
                 D.lastSend=now
@@ -191,8 +207,7 @@ end
 ---@type Task_raw
 task={
     init=function(S,D)
-        if S.priv then return end
-        if not getGroupFilter(S) then return end
+        if S.priv or not param.filter[S.id] then return end
         D.queue={}
         D.lastSend=-1e99
         groupSet[S.uid]=D

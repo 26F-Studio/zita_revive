@@ -687,7 +687,16 @@ local function analyzeMessage(eventID,data)
     if type(data)~='table' then return end
     if eventID==149 then
         -- if not (data.system or data.announcement or data.banner or not data.user and data.suppressable) then return end
-        if data.game_embed then return end -- 成绩卡片
+        if data.game_embed then
+            -- 成绩卡片
+            return {
+                type='share',
+                user=data.user.username,
+                mods=data.game_embed.mods,
+                floor=data.game_embed.floor,
+                alt=data.game_embed.altitude,
+            }
+        end
         if data.system then
             -- 系统消息？
             local text=plain(type(data.content_safe)=='string' and data.content_safe or data.content)
@@ -697,19 +706,19 @@ local function analyzeMessage(eventID,data)
                 -- 加入房间
                 return {
                     type='join',
-                    user=data.user,
+                    user=data.user.username,
                 }
             elseif lower:find("exited") or lower:find("yanked") or lower:find("yanked") then
                 -- 离开房间
                 return {
                     type='leave',
-                    user=data.user,
+                    user=data.user.username,
                 }
             elseif lower:find("record") then
                 -- WR
                 return {
                     type='wr',
-                    user=data.user,
+                    user=data.user.username,
                     text=text,
                 }
             else
@@ -883,7 +892,7 @@ local function listen(g)
                 elseif joined then
                     local message=analyzeMessage(event,value)
                     if message then
-                        emit('message',message.text,message.type)
+                        emit('message',message)
                     end
                 end
             elseif typ==4 or typ==19 then
