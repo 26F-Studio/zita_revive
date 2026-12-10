@@ -28,7 +28,6 @@ local conf={
         {'group_join_welcome',2},
         {'tool',              3},
         {'zictionary',        4},
-        {'bilishare',         99},
     },
     extraTask={ -- 要启用的额外任务的会话列表
         g000000000={
