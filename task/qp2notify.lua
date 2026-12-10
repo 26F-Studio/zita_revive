@@ -54,7 +54,6 @@ TABLE.updateMissing(param,{
 --------------------------------------------------------------
 
 local function refreshLease(path,create)
-    -- 续租只打开已有文件，不能把工作线程删除的停机标记重新创建；shell守护读取mtime。
     local file=io.open(path,create and 'w' or 'r+')
     if not file and not create then return end
     assert(file,'无法写入 QP 监听租约')
@@ -81,7 +80,6 @@ end
 
 local function stopWorker()
     if worker then
-        -- 不 wait，不在主线程 close 管道；工作线程和shell守护会自行退出。
         os.remove(worker.lease)
         worker=nil
     end
@@ -106,9 +104,9 @@ local function formatEvent(event)
     if type(event)~='table' then return end
     local typ=event.type
     if typ=='wr' then
-        local text=event.user.." 刷新了世界纪录！"
-        if type(event.text)=='string' and event.text~='' then text=text.."\n"..event.text end
-        return typ,text
+        return typ,event.cur and
+            ("逼近世界纪录！\n%s 正在挑战 %s\n当前 %s，WR %s"):format(event.user,event.mode,event.cur,event.old) or
+            ("%s 打破了 %s 纪录！\n新WR %s，旧WR %s"):format(event.user,event.mode,event.new,event.old)
     elseif typ=='gift' then
         return typ,event.user.." 向 "..(event.target or "神秘人").." 赠送了会员"
     elseif typ=='chat' then

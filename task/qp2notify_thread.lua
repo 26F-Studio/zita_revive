@@ -685,7 +685,7 @@ end
 -- 主线程统一接收结果，再处理各群筛选、去重、排队和限速。
 local function analyzeMessage(eventID,data)
     if type(data)~='table' then return end
-    local username=data.user and (data.user.username or "神秘人"):upper()
+    local username=data.user and (data.user.username or "神秘人"):upper() or "神秘人"
     if eventID==149 then
         -- if not (data.system or data.announcement or data.banner or not data.user and data.suppressable) then return end
         if data.game_embed then
@@ -698,11 +698,23 @@ local function analyzeMessage(eventID,data)
                 alt=data.game_embed.altitude,
             }
         end
+        local text=plain(data.content)
+        local lower=text:lower()
+        if data.banner==true and lower:find('world record!') then
+            -- 世界纪录
+            text=text:gsub('%*','')
+            local parts=text:gmatch('%[c%](.-)%[/c%]')
+            return {
+                type='wr',
+                user=text:match('user:([^%)]+)'),
+                mode=parts(),
+                [lower:find('obtained') and 'new' or 'cur']=parts(),
+                old=parts(),
+            }
+        end
         if data.system then
             -- 系统消息？
-            local text=plain(data.content)
             if text=='' then return end
-            local lower=text:lower()
             if lower:find("joined") then
                 -- 加入房间
                 return {
@@ -715,20 +727,13 @@ local function analyzeMessage(eventID,data)
                     type='leave',
                     user=username,
                 }
-            elseif lower:find("record") then
-                -- WR
-                return {
-                    type='wr',
-                    user=username,
-                    text=text,
-                }
             end
         else
             -- 聊天消息
             return {
                 type='chat',
                 user=username,
-                text=plain(data.content),
+                text=text,
             }
         end
     elseif eventID==153 then
