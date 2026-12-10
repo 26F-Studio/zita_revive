@@ -665,29 +665,28 @@ local function utf8char(n)
     end
 end
 
+local entities={amp='&',lt='<',gt='>',quot='"',apos="'",nbsp=' '}
+local function decodeEntity(key)
+    if entities[key] then return entities[key] end
+    if key:sub(1,2):lower()=='#x' then return utf8char(tonumber(key:sub(3),16)) end
+    if key:sub(1,1)=='#' then return utf8char(tonumber(key:sub(2))) end
+    return '&'..key..';'
+end
+
 local function plain(text)
-    if type(text)~='string' then return '' end
     text=text:gsub('<[bB][rR]%s*/?>','\n'):gsub('<[^>]*>','')
-    local entities={amp='&',lt='<',gt='>',quot='"',apos="'",nbsp=' '}
-    text=text:gsub('&(#?[%w]+);',function(key)
-        if entities[key] then return entities[key] end
-        if key:sub(1,2):lower()=='#x' then return utf8char(tonumber(key:sub(3),16)) end
-        if key:sub(1,1)=='#' then return utf8char(tonumber(key:sub(2))) end
-        return '&'..key..';'
-    end):gsub('\194\160',' '):gsub('[%z\1-\8\11-\31\127]',''):match('^%s*(.-)%s*$')
+    text=text:gsub('&(#?[%w]+);',decodeEntity):gsub('\194\160',' '):gsub('[%z\1-\8\11-\31\127]',''):match('^%s*(.-)%s*$')
     local n=math.min(#text,4000)
     while n>0 and text:byte(n+1) and text:byte(n+1)>=128 and text:byte(n+1)<192 do n=n-1 end
     return text:sub(1,n)
 end
 
--- 消息业务接口（工作线程）：nil表示丢弃；否则返回可播报的{type,text}。
--- 只分析内容和生成文案，不访问Session、不读取各群开关、不直接发QQ消息。
--- 主线程统一接收结果，再处理各群筛选、去重、排队和限速。
+-- 消息业务接口，生成“有效数据”包，文案生成由主线程处理
+---@return table? #只保证有type属性
 local function analyzeMessage(eventID,data)
     if type(data)~='table' then return end
     local username=data.user and (data.user.username or "神秘人"):upper() or "神秘人"
     if eventID==149 then
-        -- if not (data.system or data.announcement or data.banner or not data.user and data.suppressable) then return end
         if data.game_embed then
             -- 成绩卡片
             return {
@@ -698,9 +697,10 @@ local function analyzeMessage(eventID,data)
                 alt=data.game_embed.altitude,
             }
         end
+        if not data.content or data.content=='' then return end
         local text=plain(data.content)
         local lower=text:lower()
-        if data.banner==true and lower:find('world record!') then
+        if data.banner and lower:find('world record!') then
             -- 世界纪录
             text=text:gsub('%*','')
             local parts=text:gmatch('%[c%](.-)%[/c%]')
@@ -714,7 +714,6 @@ local function analyzeMessage(eventID,data)
         end
         if data.system then
             -- 系统消息？
-            if text=='' then return end
             if lower:find("joined") then
                 -- 加入房间
                 return {
