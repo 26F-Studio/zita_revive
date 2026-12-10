@@ -745,10 +745,10 @@ local function analyzeMessage(eventID,data)
         }
     end
     -- 其他（未知）
-    return {
-        type='unk',
-        data=JSON.encode(data),
-    }
+    -- return {
+    --     type='unk',
+    --     data=JSON.encode(data),
+    -- }
 end
 
 -- supervisor 只管理自己创建的子进程。独立连接标记用于重连清理；主租约用于宿主异常退出。
