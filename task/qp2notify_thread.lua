@@ -681,6 +681,11 @@ local function plain(text)
     return text:sub(1,n)
 end
 
+local vipSet={}
+for _,user in next,param.viplist do
+    vipSet[user:upper()]=true
+end
+
 -- 消息业务接口，生成“有效数据”包，文案生成由主线程处理
 ---@return table? #只保证有type属性
 local function analyzeMessage(eventID,data)
@@ -716,6 +721,7 @@ local function analyzeMessage(eventID,data)
             -- 系统消息？
             if lower:find("joined") then
                 -- 加入房间
+                if not vipSet[username] then return end
                 return {
                     type='vip',
                     user=username,
@@ -723,6 +729,7 @@ local function analyzeMessage(eventID,data)
                 }
             elseif lower:find("exited") or lower:find("yanked") or lower:find("yanked") then
                 -- 离开房间
+                if not vipSet[username] then return end
                 return {
                     type='vip',
                     user=username,
