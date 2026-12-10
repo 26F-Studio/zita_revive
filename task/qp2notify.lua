@@ -87,26 +87,50 @@ local function stopWorker()
     end
 end
 
--- 最终文案模板：返回正文、群开关键。这里只呈现子线程已分析好的事件。
+local modMap={
+    expert='EX',
+    nohold='NH',
+    messy='MS',
+    gravity='GV',
+    volatile='VL',
+    doublehole='DH',
+    invisible='IN',
+    allspin='AS',
+    duo='2P',
+
+    snowball='SB',
+    pento='PN',
+}
+
 local function formatEvent(event)
     if type(event)~='table' then return end
     local typ=event.type
     if typ=='share' then
-        local text=(event.user or '神秘人')..' 分享成绩：'..MATH.roundUnit(event.alt,.1)..' m (F'..event.floor..')'
-        if #event.mods>0 then text=text..'\nMOD：'..table.concat(event.mods," ") end
+        local text=event.user.." 分享成绩\n"..MATH.roundUnit(event.alt,.1).."m F"..event.floor
+        if event.mods[1] then
+            TABLE.reverse(event.mods)
+            for i=1,#event.mods do
+                local str=modMap[event.mods[i]] or event.mods[i]
+                local cnt
+                str,cnt=str:gsub("_reversed","")
+                if cnt>0 then str="r"..str end
+                event.mods[i]=str
+            end
+            text=text.." ["..table.concat(event.mods," ").."]"
+        end
         return 'share',text
     elseif typ=='join' then
-        return 'join',(event.user or '神秘人')..' 加入了房间'
+        return 'join',event.user.." 加入了房间"
     elseif typ=='leave' then
-        return 'leave',(event.user or '神秘人')..' 离开了房间'
+        return 'leave',event.user.." 离开了房间"
     elseif typ=='wr' then
-        local text=(event.user or '神秘人')..' 刷新了世界纪录！'
-        if type(event.text)=='string' and event.text~='' then text=text..'\n'..event.text end
-        return 'wr',text -- 保留现有群配置的开关名称。
+        local text=event.user.." 刷新了世界纪录！"
+        if type(event.text)=='string' and event.text~='' then text=text.."\n"..event.text end
+        return 'wr',text
     elseif typ=='gift' then
-        return 'gift',(event.sender or '神秘人')..' 向 '..(event.target or '神秘人')..' 赠送了会员'
+        return 'gift',event.user.." 向 "..(event.target or "神秘人").." 赠送了会员"
     else
-        return 'unknown',JSON.encode(event)
+        return 'unk',JSON.encode(event.data)
     end
 end
 
@@ -122,7 +146,7 @@ local function enqueue(event)
     end
     if count>=256 then seen={} end
     seen[key]=now
-    local text="[QP2房间广播]"..content
+    local text="[QP2广播] "..content
     for uid,D in pairs(groupSet) do
         local S=SessionMap[uid]
         if S and not S.priv and S.data.qp2notify==D then

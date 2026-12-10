@@ -685,13 +685,14 @@ end
 -- 主线程统一接收结果，再处理各群筛选、去重、排队和限速。
 local function analyzeMessage(eventID,data)
     if type(data)~='table' then return end
+    local username=data.user and (data.user.username or "神秘人"):upper()
     if eventID==149 then
         -- if not (data.system or data.announcement or data.banner or not data.user and data.suppressable) then return end
         if data.game_embed then
             -- 成绩卡片
             return {
                 type='share',
-                user=data.user.username,
+                user=username,
                 mods=data.game_embed.mods,
                 floor=data.game_embed.floor,
                 alt=data.game_embed.altitude,
@@ -706,30 +707,27 @@ local function analyzeMessage(eventID,data)
                 -- 加入房间
                 return {
                     type='join',
-                    user=data.user.username,
+                    user=username,
                 }
             elseif lower:find("exited") or lower:find("yanked") or lower:find("yanked") then
                 -- 离开房间
                 return {
                     type='leave',
-                    user=data.user.username,
+                    user=username,
                 }
             elseif lower:find("record") then
                 -- WR
                 return {
                     type='wr',
-                    user=data.user.username,
+                    user=username,
                     text=text,
                 }
-            else
-                -- Unknown
-                return
             end
         else
             -- 聊天消息
             return {
                 type='chat',
-                user=data.user.username,
+                user=username,
                 text=plain(data.content),
             }
         end
@@ -737,10 +735,15 @@ local function analyzeMessage(eventID,data)
         -- 送礼
         return {
             type='gift',
-            sender=data.sender,
-            target=data.gift.target,
+            user=data.sender:upper(),
+            target=data.gift.target:upper(),
         }
     end
+    -- 其他（未知）
+    return {
+        type='unk',
+        data=JSON.encode(data),
+    }
 end
 
 -- supervisor 只管理自己创建的子进程。独立连接标记用于重连清理；主租约用于宿主异常退出。
