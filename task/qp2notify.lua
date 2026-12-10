@@ -99,6 +99,16 @@ local modMap={
     snowball='SB',
     pento='PN',
 }
+local joinText={
+    "开播了",
+    "上号了",
+    "开刷了",
+}
+local leaveText={
+    "下播了",
+    "下线了",
+    "玩累了",
+}
 
 local function formatEvent(event)
     if type(event)~='table' then return end
@@ -127,7 +137,7 @@ local function formatEvent(event)
         end
         return typ,text
     elseif typ=='vip' then
-        return typ,event.user..(event.join and " 开播了" or " 下播了")
+        return typ,event.user.." "..TABLE.getRandom(event.join and joinText or leaveText)
     else
         return 'unk',JSON.encode(event.data)
     end
