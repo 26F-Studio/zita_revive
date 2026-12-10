@@ -38,15 +38,16 @@ TABLE.updateMissing(param,{
     room='X-QP', -- 监听的公开房间；所有订阅群共享
     sendInterval=2, -- 每群最短发送间隔，1~3600秒
     filter_default={ -- 默认配置
-        worldRecord=true, -- 世界纪录
+        wr=true, -- 世界纪录
         gift=false, -- 赠送会员
+        chat=false, -- 聊天消息
         share=false, -- 成绩分享
         join=false, -- 加入房间
         leave=false, -- 离开房间
     },
     filter={
         -- QQ群号；没写的项都按false处理。
-        -- [111111]={worldRecord=true,gift=true},
+        -- [111111]={wr=true,gift=true},
         -- [222222]={...},
     },
 })
@@ -93,8 +94,7 @@ local function formatEvent(event)
     if typ=='share' then
         local text=(event.user or '神秘人')..' 分享成绩：'..MATH.roundUnit(event.alt,.1)..' m (F'..event.floor..')'
         if #event.mods>0 then text=text..'\nMOD：'..table.concat(event.mods," ") end
-        return 'worldRecord',text -- TODO: debug
-        -- return 'share',text
+        return 'share',text
     elseif typ=='join' then
         return 'join',(event.user or '神秘人')..' 加入了房间'
     elseif typ=='leave' then

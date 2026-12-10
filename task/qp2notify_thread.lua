@@ -699,7 +699,7 @@ local function analyzeMessage(eventID,data)
         end
         if data.system then
             -- 系统消息？
-            local text=plain(type(data.content_safe)=='string' and data.content_safe or data.content)
+            local text=plain(data.content)
             if text=='' then return end
             local lower=text:lower()
             if lower:find("joined") then
@@ -727,14 +727,18 @@ local function analyzeMessage(eventID,data)
             end
         else
             -- 聊天消息
-            return
+            return {
+                type='chat',
+                user=data.user.username,
+                text=plain(data.content),
+            }
         end
     elseif eventID==153 then
         -- 送礼
         return {
             type='gift',
             sender=data.sender,
-            target=data.target,
+            target=data.gift.target,
         }
     end
 end
