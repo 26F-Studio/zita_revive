@@ -40,16 +40,16 @@ TABLE.updateMissing(param,{
     filter_default={ -- 默认配置
         wr=true, -- 世界纪录
         gift=false, -- 赠送会员
-        chat=false, -- 聊天消息
         share=false, -- 成绩分享
-        join=false, -- 加入房间
-        leave=false, -- 离开房间
+        chat=false, -- 聊天消息
+        vip=false, -- 重要玩家加入/离开房间，在下方 viplist 中配置
     },
     filter={
         -- QQ群号；没写的项都按false处理。
         -- [111111]={wr=true,gift=true},
         -- [222222]={...},
     },
+    viplist={}, -- 重要玩家名单
 })
 --------------------------------------------------------------
 
@@ -126,10 +126,8 @@ local function formatEvent(event)
             text=text.." ["..table.concat(event.mods," ").."]"
         end
         return typ,text
-    elseif typ=='join' then
-        return typ,event.user.." 加入了房间"
-    elseif typ=='leave' then
-        return typ,event.user.." 离开了房间"
+    elseif typ=='vip' then
+        return typ,event.user..(event.join and " 开播了" or " 下播了")
     else
         return 'unk',JSON.encode(event.data)
     end

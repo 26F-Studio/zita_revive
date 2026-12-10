@@ -717,14 +717,16 @@ local function analyzeMessage(eventID,data)
             if lower:find("joined") then
                 -- 加入房间
                 return {
-                    type='join',
+                    type='vip',
                     user=username,
+                    join=true,
                 }
             elseif lower:find("exited") or lower:find("yanked") or lower:find("yanked") then
                 -- 离开房间
                 return {
-                    type='leave',
+                    type='vip',
                     user=username,
+                    join=false,
                 }
             end
         else
