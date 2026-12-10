@@ -105,30 +105,33 @@ local modMap={
 local function formatEvent(event)
     if type(event)~='table' then return end
     local typ=event.type
-    if typ=='share' then
+    if typ=='wr' then
+        local text=event.user.." 刷新了世界纪录！"
+        if type(event.text)=='string' and event.text~='' then text=text.."\n"..event.text end
+        return typ,text
+    elseif typ=='gift' then
+        return typ,event.user.." 向 "..(event.target or "神秘人").." 赠送了会员"
+    elseif typ=='chat' then
+        return typ,event.user.."说："..event.text
+    elseif typ=='share' then
         local text=event.user.." 分享成绩\n"..MATH.roundUnit(event.alt,.1).."m F"..event.floor
         if event.mods[1] then
             TABLE.reverse(event.mods)
             for i=1,#event.mods do
-                local str=modMap[event.mods[i]] or event.mods[i]
+                local str=event.mods[i]
                 local cnt
                 str,cnt=str:gsub("_reversed","")
+                str=modMap[str] or str:upper()
                 if cnt>0 then str="r"..str end
                 event.mods[i]=str
             end
             text=text.." ["..table.concat(event.mods," ").."]"
         end
-        return 'share',text
+        return typ,text
     elseif typ=='join' then
-        return 'join',event.user.." 加入了房间"
+        return typ,event.user.." 加入了房间"
     elseif typ=='leave' then
-        return 'leave',event.user.." 离开了房间"
-    elseif typ=='wr' then
-        local text=event.user.." 刷新了世界纪录！"
-        if type(event.text)=='string' and event.text~='' then text=text.."\n"..event.text end
-        return 'wr',text
-    elseif typ=='gift' then
-        return 'gift',event.user.." 向 "..(event.target or "神秘人").." 赠送了会员"
+        return typ,event.user.." 离开了房间"
     else
         return 'unk',JSON.encode(event.data)
     end
