@@ -683,8 +683,8 @@ end
 
 local vipPC={} -- VIP's play count
 for _,user in next,param.viplist do vipPC[user:upper()]=0 end
-local spokesman=param.spokesman -- important user chat
-for _,user in next,spokesman do spokesman[user:upper()]=true end
+local spokesman={} -- important user chat
+for _,user in next,param.spokesman do spokesman[user:upper()]=true end
 
 -- 消息业务接口，生成“有效数据”包，文案生成由主线程处理
 ---@return table? #只保证有type属性
