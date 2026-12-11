@@ -100,11 +100,13 @@ local modMap={
     pento='PN',
 }
 local joinText={
+    "游戏中",
     "开播了",
     "上号了",
     "开刷了",
 }
 local leaveText={
+    "离开了",
     "下播了",
     "下线了",
     "玩累了",
@@ -137,7 +139,7 @@ local function formatEvent(event)
         end
         return typ,text
     elseif typ=='vip' then
-        if not TASK.lock((event.join and 'qp2notify_join_' or 'qp2notify_leave_')..event.user,126) then return end
+        if not TASK.lock((event.join and 'qp2notify_join_' or 'qp2notify_leave_')..event.user,260) then return end
         return typ,event.user.." "..TABLE.getRandom(event.join and joinText or leaveText)
     else
         return 'unk',JSON.encode(event.data)
