@@ -681,17 +681,25 @@ local function plain(text)
     return text:sub(1,n)
 end
 
-local vipSet={}
-for _,user in next,param.viplist do
-    vipSet[user:upper()]=true
-end
+local vipPC={} -- VIP's play count
+for _,user in next,param.viplist do vipPC[user:upper()]=0 end
 
 -- 消息业务接口，生成“有效数据”包，文案生成由主线程处理
 ---@return table? #只保证有type属性
 local function analyzeMessage(eventID,data)
     if type(data)~='table' then return end
     local username=data.user and (data.user.username or "神秘人"):upper() or "神秘人"
-    if eventID==149 then
+    if eventID==63 then
+        username=data.player.options.username:upper()
+        if not vipPC[username] then return end
+        vipPC[username]=vipPC[username]+1
+        if vipPC[username]>1 then return end
+        return {
+            type='vip',
+            user=username,
+            join=true,
+        }
+    elseif eventID==149 then
         if data.game_embed then
             -- 成绩卡片
             return {
@@ -719,17 +727,15 @@ local function analyzeMessage(eventID,data)
         end
         if data.system then
             -- 系统消息？
-            if lower:find("joined") then
-                -- 加入房间
-                if not vipSet[username] then return end
-                return {
-                    type='vip',
-                    user=username,
-                    join=true,
-                }
-            elseif lower:find("exited") or lower:find("yanked") or lower:find("yanked") then
+            -- if lower:find("joined") then
+            --     -- 加入房间（暂不处理）
+            --     if not vipPC[username] then return end
+            --     vipPC[username]=0
+            -- end
+            if lower:find("exited") or lower:find("yanked") or lower:find("left") or lower:find("disconnect") then
                 -- 离开房间
-                if not vipSet[username] then return end
+                if (vipPC[username] or 0)==0 then return end
+                vipPC[username]=0
                 return {
                     type='vip',
                     user=username,
