@@ -683,6 +683,8 @@ end
 
 local vipPC={} -- VIP's play count
 for _,user in next,param.viplist do vipPC[user:upper()]=0 end
+local spokesman=param.spokesman -- important user chat
+for _,user in next,spokesman do spokesman[user:upper()]=true end
 
 -- 消息业务接口，生成“有效数据”包，文案生成由主线程处理
 ---@return table? #只保证有type属性
@@ -693,12 +695,13 @@ local function analyzeMessage(eventID,data)
         username=data.player.options.username:upper()
         if not vipPC[username] then return end
         vipPC[username]=vipPC[username]+1
-        if vipPC[username]>1 then return end
-        return {
-            type='vip',
-            user=username,
-            join=true,
-        }
+        if vipPC[username]==3 then
+            return {
+                type='vip',
+                user=username,
+                join=true,
+            }
+        end
     elseif eventID==149 then
         if data.game_embed then
             -- 成绩卡片
@@ -743,12 +746,14 @@ local function analyzeMessage(eventID,data)
                 }
             end
         else
-            -- 聊天消息
-            return {
-                type='chat',
-                user=username,
-                text=text,
-            }
+            -- 聊天消息？
+            if spokesman[username] then
+                return {
+                    type='chat',
+                    user=username,
+                    text=text,
+                }
+            end
         end
     elseif eventID==153 then
         -- 送礼
