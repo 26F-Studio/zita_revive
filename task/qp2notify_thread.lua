@@ -699,7 +699,6 @@ local function analyzeMessage(eventID,data)
             return {
                 type='vip',
                 user=username,
-                join=true,
             }
         end
     elseif eventID==149 then
@@ -738,11 +737,12 @@ local function analyzeMessage(eventID,data)
             if lower:find("exited") or lower:find("yanked") or lower:find("left") or lower:find("disconnect") then
                 -- 离开房间
                 if (vipPC[username] or 0)==0 then return end
+                local pc=vipPC[username]
                 vipPC[username]=0
                 return {
                     type='vip',
                     user=username,
-                    join=false,
+                    pc=pc,
                 }
             end
         else
