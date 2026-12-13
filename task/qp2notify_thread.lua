@@ -739,11 +739,13 @@ local function analyzeMessage(eventID,data)
                 if (vipPC[username] or 0)==0 then return end
                 local pc=vipPC[username]
                 vipPC[username]=0
-                return {
-                    type='vip',
-                    user=username,
-                    pc=pc,
-                }
+                if pc>=3 then
+                    return {
+                        type='vip',
+                        user=username,
+                        pc=pc,
+                    }
+                end
             end
         else
             -- 聊天消息？
