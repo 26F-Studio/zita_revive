@@ -140,7 +140,7 @@ local function formatEvent(event)
         return typ,text
     elseif typ=='vip' then
         if not TASK.lock((event.pc and 'qp2notify_join_' or 'qp2notify_leave_')..event.user,626) then return end
-        return typ,event.user.." "..TABLE.getRandom(event.pc and joinText or leaveText):format(event.pc)
+        return typ,event.user.." "..TABLE.getRandom(event.pc and leaveText or joinText):format(event.pc)
     else
         return 'unk',JSON.encode(event.data)
     end
