@@ -61,6 +61,14 @@ local utils={
         link="github.com/MrZ626/modern_tetris_cn_community",
     },
     {
+        word="茶站",
+        text="teatube.cn",
+    },
+    {
+        word="屁站",
+        text="farter.cn",
+    },
+    {
         word="编号;群编号",
         text="早年QQ还不支持回复和at功能时群内使用的喊人方式（比敲id或者现编外号方便得多），现在在群内比赛等场合也可以作为方便输入的唯一标识符，形成了一种社群文化",
         detail="为了保证不同群的群友自选号时一定不会重复，可以用at功能搜索编号是否已被占用。由于有多个群可以领编号，不同群限定首字母范围（领取后可通用）：研究群是T，Cultris群（已过气）是C，探索群则是其余字母",
@@ -1911,12 +1919,12 @@ local contributor={
     {
         word="TTTT;Farter;屁;屁爷",
         text="TTTT.屁，创研究群的【写Tetr.js(屁块)的【哦还有写T-ex的【然并无人玩【【",
-        link="space.bilibili.com/132966",
+        link="space.bilibili.com/132966 farter.cn",
     },
     {
         word="T022;Teatube;茶叶子;茶管;茶;茶娘",
         text="T022.Teatube，前群宠，主办过中文社区方块赛事，写了块群bot，架设了Tetris Online Study研究服",
-        link="space.bilibili.com/834903  space.bilibili.com/271332633",
+        link="space.bilibili.com/834903  space.bilibili.com/271332633  teatube.cn",
     },
     {
         word="T042;42;思竣",
