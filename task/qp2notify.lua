@@ -1,3 +1,4 @@
+-- 【需要预加载】
 --[=[ TETR.IO Quick Play 公告播报
     外部依赖：可通过命令行使用的 curl、websocat、Linux 基础工具 stat/date/sleep。
 
@@ -50,8 +51,14 @@ TABLE.updateMissing(param,{
         -- [222222]={...},
     },
     viplist={}, -- 重要玩家名单
+    loginTrack={}, -- 需要后台统计游玩时间段的玩家用户名列表，不区分大小写；建议将本 task 加入 preloadTask
 })
 --------------------------------------------------------------
+
+-- loginTrack 玩家档案：qp2notify/track_<玩家名>.luaon
+-- 内容为 { {开始秒数,结束秒数}, ... } 的已结束游玩时间段列表。
+-- 统计完全在工作线程内完成；主线程只负责启动/维持监听。
+local tracking=type(param.loginTrack)=='table' and next(param.loginTrack)~=nil
 
 local function refreshLease(path,create)
     local file=io.open(path,create and 'w' or 'r+')
@@ -154,14 +161,14 @@ local function enqueue(event)
         local key=typ..'\n'..content
         if seen[key] and now-seen[key]<60 then return end
         local count=0
-        for k,t in pairs(seen) do
+        for k,t in next,seen do
             if now-t>=60 then seen[k]=nil else count=count+1 end
         end
         if count>=256 then seen={} end
         seen[key]=now
     end
     local text="[QP2] "..content
-    for uid,D in pairs(groupSet) do
+    for uid,D in next,groupSet do
         local S=SessionMap[uid]
         if S and not S.priv and S.data.qp2notify==D then
             if (param.filter[S.id] or param.filter_default)[typ] then
@@ -175,7 +182,24 @@ local function enqueue(event)
     end
 end
 
-local function updateWorker()
+local function update()
+    local now=Time()
+    for uid,D in next,groupSet do
+        local S=SessionMap[uid]
+        local filter=S and param.filter[S.id]
+        if not S or S.priv or S.data.qp2notify~=D or not filter then
+            groupSet[uid]=nil
+        else
+            while D.queue[1] and (now-D.queue[1].time>300 or (filter or param.filter_default)[D.queue[1].type]~=true) do table.remove(D.queue,1) end
+            if Bot.state=='running' and D.queue[1] and now-D.lastSend>=param.sendInterval then
+                local item=table.remove(D.queue,1)
+                D.lastSend=now
+                local ok,err=pcall(S.send,S,item.text)
+                if not ok then LOG('warn',uid..' QP播报发送失败：'..tostring(err)) end
+            end
+        end
+    end
+
     if not worker then return end
     local giftCount=0
     for _=1,32 do
@@ -210,43 +234,17 @@ local function updateWorker()
     end
 end
 
-local function updateGroups()
-    local now=Time()
-    for uid,D in pairs(groupSet) do
-        local S=SessionMap[uid]
-        local filter=S and param.filter[S.id]
-        if not S or S.priv or S.data.qp2notify~=D or not filter then
-            groupSet[uid]=nil
-        else
-            while D.queue[1] and (now-D.queue[1].time>300 or (filter or param.filter_default)[D.queue[1].type]~=true) do table.remove(D.queue,1) end
-            if Bot.state=='running' and D.queue[1] and now-D.lastSend>=param.sendInterval then
-                local item=table.remove(D.queue,1)
-                D.lastSend=now
-                local ok,err=pcall(S.send,S,item.text)
-                if not ok then LOG('warn',uid..' QP播报发送失败：'..tostring(err)) end
-            end
-        end
-    end
-end
-
-local online=false
 local function mainLoop()
-    -- init 时 Session.new 可能尚未将会话放入 SessionMap，必须先 yield。
-    TASK.yieldT(.26)
+    TASK.yield()
     while package.loaded['task.qp2notify']==task do
-        local ok,err=pcall(function()
-            updateGroups()
-            if next(groupSet) then updateWorker() end
-        end)
+        local ok,err=pcall(update)
         if not ok then
             LOG('warn','QP播报主循环停止：'..tostring(err))
             break
         end
-        if not next(groupSet) then break end
         TASK.yieldT(.26)
     end
     stopWorker()
-    online=false
 end
 
 ---@type Task_raw
@@ -256,17 +254,19 @@ task={
         D.queue={}
         D.lastSend=-1e99
         groupSet[S.uid]=D
-        if not online then
-            local ok,res=pcall(startWorker)
-            if not ok then
-                LOG('warn',"QP播报启动失败："..tostring(res))
-                groupSet[S.uid]=nil
-                return
-            end
-            worker=res
-            online=true
-            TASK.new(mainLoop)
-        end
     end,
 }
+
+if tracking or next(param.filter) then
+    local ok,res=pcall(startWorker)
+    if ok then
+        worker=res
+        TASK.new(mainLoop)
+    else
+        LOG('warn',"QP播报启动失败："..tostring(res))
+    end
+else
+    LOG('warn',"QP播报未启动：没有配置过滤器也没开启追踪")
+end
+
 return task

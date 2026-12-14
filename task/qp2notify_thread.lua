@@ -399,18 +399,13 @@ end
 -- 此段与上方编解码器一起在独立 LÖVE 线程运行，不访问机器人全局对象。
 local channel,lease,param,jsonModule=...
 local socket=require'socket'
-bit=require'bit' -- 引擎自带 LuaJIT；Zenitha.json 的 Unicode 解码使用此全局。
+bit=require'bit'
 errorf=function(fmt,...) error(string.format(fmt,...),2) end
-local JSON=jsonModule:sub(-4)=='.lua' and assert(loadfile(jsonModule))() or require(jsonModule)
--- LÖVE工作线程不继承主线程全局变量；只补FILE字符串模式需要的依赖，不加载完整Zenitha。
+local JSON=require(jsonModule)
 love.filesystem=love.filesystem or require'love.filesystem'
 STRING={sArg=function(args,switch) return (args..' '):find(switch..' ',1,true)~=nil end}
-local FILE
-if jsonModule:sub(-4)=='.lua' then
-    FILE=assert(loadfile(jsonModule:sub(1,-9)..'fileExtend.lua'))()
-else
-    FILE=require((jsonModule:gsub('json$','fileExtend')))
-end
+TABLE=require((jsonModule:gsub('json$','tableExtend')))
+local FILE=require((jsonModule:gsub('json$','fileExtend')))
 local ORIGIN='https://tetr.io'
 local THEORYPACK='application/vnd.osk.theorypack'
 local MAX_FRAME=4*1024*1024
@@ -683,8 +678,109 @@ end
 
 local vipPC={} -- VIP's play count
 for _,user in next,param.viplist do vipPC[user:upper()]=0 end
+local loginTrack={} -- tracked player's playtime
+for _,user in next,param.loginTrack or {} do
+    if type(user)=='string' and not user:find('[/\\%c]') then loginTrack[user:upper()]=user end
+end
 local spokesman={} -- important user chat
 for _,user in next,param.spokesman do spokesman[user:upper()]=true end
+
+local trackStates={}
+local trackSaveAt=socket.gettime()+600
+
+local function trackPath(user)
+    return 'qp2notify/track_'..user..'.luaon'
+end
+
+local function trackLoad(user)
+    local path=trackPath(user)
+    if not FILE.exist(path) then return {} end
+    local ok,data=pcall(FILE.load,path,'-luaon')
+    if not ok then
+        emit('status','QP游玩时间档案读取失败：'..path..'：'..tostring(data))
+        return {}
+    end
+    if type(data)~='table' then
+        emit('status','QP游玩时间档案格式无效：'..path)
+        return {}
+    end
+    local segments={}
+    for i=1,#data do
+        local pair=data[i]
+        if type(pair)=='table' and type(pair[1])=='number' and type(pair[2])=='number' then
+            segments[#segments+1]={pair[1],pair[2]}
+        end
+    end
+    return segments
+end
+
+local function trackGet(user)
+    local state=trackStates[user]
+    if not state then
+        local segments=trackLoad(user)
+        local last=segments[#segments]
+        local lastEnd=last and last[2] or nil
+        state={segments=segments,active=nil,lastEnd=lastEnd,dirty=false}
+        trackStates[user]=state
+    end
+    return state
+end
+
+local function trackStart(user)
+    local state=trackGet(user)
+    if state.active then return end
+    local now=os.time()
+    local merge=state.lastEnd and now-state.lastEnd<=600 and #state.segments>0
+    state.active={
+        start=now,
+        merge=merge or false,
+    }
+    if merge then
+        state.lastEnd=nil
+    end
+end
+
+local function trackStop(user)
+    local state=trackStates[user]
+    if not state or not state.active then return end
+    local now=os.time()
+    local active=state.active
+    if active.merge and #state.segments>0 then
+        state.segments[#state.segments][2]=now
+    else
+        state.segments[#state.segments+1]={active.start,now}
+    end
+    state.lastEnd=now
+    state.active=nil
+    state.dirty=true
+end
+
+local function trackSaveDirty()
+    if not next(trackStates) then return end
+    local directoryReady
+    for user,state in pairs(trackStates) do
+        if state.dirty then
+            if not directoryReady then
+                if not FILE.exist('qp2notify') then FILE.createDirectory('qp2notify') end
+                directoryReady=true
+            end
+            local path=trackPath(user)
+            local ok,err=pcall(FILE.save,state.segments,path,'-luaon')
+            if ok then
+                state.dirty=false
+            else
+                emit('status','QP游玩时间档案保存失败：'..path..'：'..tostring(err))
+            end
+        end
+    end
+end
+
+local function trackTick()
+    if socket.gettime()>=trackSaveAt then
+        trackSaveDirty()
+        trackSaveAt=socket.gettime()+600
+    end
+end
 
 -- 消息业务接口，生成“有效数据”包，文案生成由主线程处理
 ---@return table? #只保证有type属性
@@ -693,6 +789,10 @@ local function analyzeMessage(eventID,data)
     local username=data.user and (data.user.username or "神秘人"):upper() or "神秘人"
     if eventID==63 then
         username=data.player.options.username:upper()
+        local tracked=loginTrack[username]
+        if tracked then
+            trackStart(tracked)
+        end
         if not vipPC[username] then return end
         vipPC[username]=vipPC[username]+1
         if vipPC[username]==3 then
@@ -736,6 +836,10 @@ local function analyzeMessage(eventID,data)
             -- end
             if lower:find("exited") or lower:find("yanked") or lower:find("left") or lower:find("disconnect") then
                 -- 离开房间
+                local tracked=loginTrack[username]
+                if tracked then
+                    trackStop(tracked)
+                end
                 if (vipPC[username] or 0)==0 then return end
                 local pc=vipPC[username]
                 vipPC[username]=0
@@ -847,6 +951,7 @@ local function listen(g)
         local sendRaw
         local function checkTimeout()
             checkAlive()
+            trackTick()
             local now=socket.gettime()
             if now-lastPacket>45 or not joined and now-started>30 then fail('Ribbon 心跳/入房超时') end
             -- Ribbon ping由客户端定时发起，服务器同类型消息是ACK，不应再回显。
@@ -1016,12 +1121,16 @@ local function main()
         local wait=math.max(delay,err.wait or 0)
         emit('status',(err.text or '连接中断')..'；约 '..math.ceil(wait)..' 秒后重试')
         local deadline=socket.gettime()+wait+math.random()
-        while alive() and socket.gettime()<deadline do socket.sleep(.2) end
+        while alive() and socket.gettime()<deadline do
+            trackTick()
+            socket.sleep(.2)
+        end
         delay=math.min(delay*2,120)
     end
 end
 
 local ok,err=pcall(main)
 if not ok and alive() then emit('fatal',type(err)=='table' and err.text or '监听线程启动失败，请检查 LuaSocket 和外部命令依赖') end
+trackSaveDirty()
 os.remove(lease)
 emit('exit','监听线程已退出；处理问题后请重载 task')
