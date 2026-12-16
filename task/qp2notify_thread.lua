@@ -688,12 +688,8 @@ for _,user in next,param.spokesman do spokesman[user:upper()]=true end
 local trackStates={}
 local trackSaveAt=socket.gettime()+600
 
-local function trackPath(user)
-    return 'qp2notify/track_'..user..'.luaon'
-end
-
 local function trackLoad(user)
-    local path=trackPath(user)
+    local path='qp2notify/track_'..user..'.luaon'
     if not FILE.exist(path) then return {} end
     local ok,data=pcall(FILE.load,path,'-luaon')
     if not ok then
@@ -757,14 +753,10 @@ end
 
 local function trackSaveDirty()
     if not next(trackStates) then return end
-    local directoryReady
     for user,state in pairs(trackStates) do
         if state.dirty then
-            if not directoryReady then
-                if not FILE.exist('qp2notify') then FILE.createDirectory('qp2notify') end
-                directoryReady=true
-            end
-            local path=trackPath(user)
+            FILE.createDirectory('qp2notify')
+            local path='qp2notify/track_'..user..'.luaon'
             local ok,err=pcall(FILE.save,state.segments,path,'-luaon')
             if ok then
                 state.dirty=false
