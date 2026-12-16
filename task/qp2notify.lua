@@ -86,10 +86,10 @@ local function startWorker()
 end
 
 local function stopWorker()
-    if worker then
-        os.remove(worker.lease)
-        worker=nil
-    end
+    if not worker then return end
+    LOG('info','QP播报：停止监听线程')
+    os.remove(worker.lease)
+    worker=nil
 end
 
 local modMap={
