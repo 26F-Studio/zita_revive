@@ -56,7 +56,7 @@ TABLE.updateMissing(param,{
 --------------------------------------------------------------
 
 -- loginTrack 玩家档案：qp2notify/track_<玩家名>.luaon
--- 内容为 { {开始秒数,结束秒数}, ... } 的已结束游玩时间段列表。
+-- 内容为 { {开始秒数,结束秒数?}, ... } 的游玩时间段列表，断线时结束时间可能缺失。
 -- 统计完全在工作线程内完成；主线程只负责启动/维持监听。
 local tracking=type(param.loginTrack)=='table' and next(param.loginTrack)~=nil
 

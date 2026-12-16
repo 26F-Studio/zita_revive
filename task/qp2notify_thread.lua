@@ -703,7 +703,8 @@ local function trackLoad(user)
     local segments={}
     for i=1,#data do
         local pair=data[i]
-        if type(pair)=='table' and type(pair[1])=='number' and type(pair[2])=='number' then
+        if type(pair)=='table' and type(pair[1])=='number'
+            and (pair[2]==nil or type(pair[2])=='number') then
             segments[#segments+1]={pair[1],pair[2]}
         end
     end
@@ -726,29 +727,38 @@ local function trackStart(user)
     local state=trackGet(user)
     if state.active then return end
     local now=os.time()
-    local merge=state.lastEnd and now-state.lastEnd<=600 and #state.segments>0
-    state.active={
-        start=now,
-        merge=merge or false,
-    }
-    if merge then
+    if state.lastEnd and now-state.lastEnd<=600 and #state.segments>0 then
+        local pair=state.segments[#state.segments]
+        pair[2]=nil
+        state.active=pair
         state.lastEnd=nil
+    else
+        local pair={now}
+        state.segments[#state.segments+1]=pair
+        state.active=pair
     end
+    state.dirty=true
 end
 
 local function trackStop(user)
     local state=trackStates[user]
     if not state or not state.active then return end
     local now=os.time()
-    local active=state.active
-    if active.merge and #state.segments>0 then
-        state.segments[#state.segments][2]=now
-    else
-        state.segments[#state.segments+1]={active.start,now}
-    end
+    state.active[2]=now
     state.lastEnd=now
     state.active=nil
     state.dirty=true
+end
+
+local function trackInterrupt()
+    for _,state in pairs(trackStates) do
+        if state.active then
+            state.active[2]=nil
+            state.active=nil
+            state.lastEnd=nil
+            state.dirty=true
+        end
+    end
 end
 
 local function trackSaveDirty()
@@ -1093,7 +1103,10 @@ local function main()
             while alive() do
                 local connected,result=pcall(listen,g)
                 if connected then return end
-                if type(result)~='table' or result.migrate==nil then error(result,0) end
+                if type(result)~='table' or result.migrate==nil then
+                    trackInterrupt()
+                    error(result,0)
+                end
                 -- 生产连接稳定运行后重置预算；防迁移死循环，不限制长期服务总迁移次数。
                 if result.stable then migrations=0 end
                 if migrations>=3 then fail('连续迁移次数超出上限',true) end
@@ -1123,6 +1136,7 @@ end
 
 local ok,err=pcall(main)
 if not ok and alive() then emit('fatal',type(err)=='table' and err.text or '监听线程启动失败，请检查 LuaSocket 和外部命令依赖') end
+trackInterrupt()
 trackSaveDirty()
 os.remove(lease)
 emit('exit','监听线程已退出；处理问题后请重载 task')
