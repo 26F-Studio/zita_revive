@@ -62,8 +62,23 @@ local utils={
     },
     {
         word="io工具",
-        text="MrZ制作的一些TETR.IO相关工具",
-        link="https://github.com/MrZ626/some_tools_for_tetrio",
+        text="另见 #io段位制作 #io塔罗制作 #io玩具制作",
+        link="https://mrz626.github.io/random_tio_tools/",
+    },
+    {
+        word="io段位制作;io段位生成",
+        text="MrZ制作的TETR.IO段位图制作工具",
+        link="https://mrz626.github.io/random_tio_tools/Rank-Studio",
+    },
+    {
+        word="io塔罗制作;io塔罗生成;io塔罗牌制作;io塔罗牌生成",
+        text="MrZ制作的QP2塔罗牌制作工具",
+        link="https://mrz626.github.io/random_tio_tools/Tarot-Studio",
+    },
+    {
+        word="io玩具制作;io玩具生成",
+        text="MrZ制作的QP2圣诞活动玩具制作工具",
+        link="https://mrz626.github.io/random_tio_tools/Toy-Studio",
     },
     {
         word="茶站",
