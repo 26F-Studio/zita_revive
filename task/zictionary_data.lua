@@ -1847,9 +1847,9 @@ local extra_mode={
         text="2025年圣诞节活动玩法，在SB基础上强制asd和asp=0.3，详细规则见 #QP2 完整文档",
     },
     {
-        word="WC;workshop;workshop crafting;WS",
+        word="WC;workshop;workshop crafting;WS;elf",
         title="[QP2模组] WC - Workshop Crafting 玩具作坊 （匠人 The Craftsman）",
-        text="2026年圣诞节活动玩法，合成礼物来爬塔，详细规则见 #QP2 完整文档",
+        text="2026年圣诞节活动玩法，拼图制作玩具来爬塔，详细规则见 #QP2 完整文档",
     },
 }
 ---@type Zict.Entry[]
