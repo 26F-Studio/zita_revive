@@ -1733,47 +1733,47 @@ local extra_mode={
     },
     {
         word="EX;expert",
-        title="[QP2模组] EX 专家 （皇帝 The Emperor）",
+        title="[QP2模组] EX - Expert Mode 专家 （皇帝 The Emperor）",
         text="启用 #困难模式\n经验流失速度增加67%，抵消和消行不再增加经验\n垃圾行更快加载且瞬间出现，混乱度+，易挖度-",
     },
     {
         word="NH;nohold",
-        title="[QP2模组] NH 无暂存 （节制 Temperance）",
+        title="[QP2模组] NH - No Hold 无暂存 （节制 Temperance）",
         text="禁用暂存",
     },
     {
-        word="MS;messy",
-        title="[QP2模组] MS 混乱垃圾行 （命运之轮 Wheel of Fortune）",
+        word="MS;messy;messier;messiness",
+        title="[QP2模组] MS - Messier Garbage 混乱垃圾 （命运之轮 Wheel of Fortune）",
         text="混乱度++，易挖度--",
     },
     {
         word="GV", -- gravity
-        title="[QP2模组] GV 高重力 （塔 The Tower）",
+        title="[QP2模组] GV - Gravity 重力 （塔 The Tower）",
         text="0.5G开局，每上一层增加0.3G（格/帧）\n锁定延迟从30F开始随层数减少到16F",
     },
     {
         word="VL;volatile",
-        title="[QP2模组] VL 不稳定垃圾行 （力量 Strength）",
+        title="[QP2模组] VL - Volatile Garbage 双倍垃圾 （力量 Strength）",
         text="受击倍率和抵消倍率都变为2倍（就是实际涨起的垃圾行翻倍，根据具体项目可能起正面作用）",
     },
     {
         word="DH;doublehole",
-        title="[QP2模组] DH 双洞垃圾行 （恶魔 The Devil）",
+        title="[QP2模组] DH - Double Hole Garbage 双洞垃圾 （恶魔 The Devil）",
         text="每行垃圾行50%的概率在随机位置多一个洞",
     },
     {
         word="IN", -- invisible
-        title="[QP2模组] IN 隐形 （隐士 The Hermit）",
+        title="[QP2模组] IN - Invisible 隐形 （隐士 The Hermit）",
         text="自己放置的方块会隐形，整个场地每5秒闪烁一次",
     },
     {
         word="AS", -- allspin
-        title="[QP2模组] AS 全旋 （魔法师 The Magician）",
+        title="[QP2模组] AS - All-Spin 全旋 （魔法师 The Magician）",
         text="非T块的Spin不再判为mini，但不能连续进行两次左上角冒出相同的字的动作，只看mini、块名、行数（包括0），违反时罚一行特殊实心行，在合规消除[当前层数+5]次后转为普通垃圾行（单洞，位置随机）",
     },
     {
         word="2P;duo;DP",
-        title="[QP2模组] 2P 双人 （恋人 The Lovers）",
+        title="[QP2模组] 2P - Duo 双人 （恋人 The Lovers）",
         text="会员可以邀请其他人一起组队游玩\n收到攻击两个人一起吃，各自发送攻击和获取经验减半\n一个人死了后另一个人可以做任务复活队友，都死了时游戏结束",
     },
     {
@@ -1783,68 +1783,73 @@ local extra_mode={
     },
     {
         word="rEX;the tyrant;tyrant",
-        title="[QP2模组] rEX 逆位专家（暴君 The Tyrant）",
+        title="[QP2模组] rEX - The Tyrant 暴君 （逆位专家）",
         text="在EX基础上，\n击杀奖励从15m降到8m，受击保护释放更快\n不再随时间自动爬升而是下坠，在一层停留60s后受击倍率+0.5%/s\n疲劳事件更早更严苛",
     },
     {
         word="rNH;asceticism",
-        title="[QP2模组] rNH 逆位无暂存（禁欲 Asceticism）",
+        title="[QP2模组] rNH - Asceticism 禁欲 （逆位无暂存）",
         text="启用 #困难模式\n禁用暂存，纯随机序列，1预览，没有影子\nSpin全部计为Mini（基础攻击=消行数-1）\n垃圾行都变成2宽的样式",
     },
     {
         word="rMS;loaded dice",
-        title="[QP2模组] rMS 逆位混乱（铅骰 Loaded Dice）",
+        title="[QP2模组] rMS - Loaded Dice 铅骰 （逆位混乱垃圾）",
         text="启用 #困难模式\n混乱度++，消行延迟1.15秒\n初始场地为六个圈的图案，启用 #垃圾行保护",
     },
     {
         word="rGV;freefall",
-        title="[QP2模组] rGV 逆位高重力（自由落体 Freefall）",
+        title="[QP2模组] rGV - Freefall 自由落体 （逆位重力）",
         text="启用 #困难模式\n开局就立刻加速到20G\n锁定延迟从24F开始随层数减少到11F",
     },
     {
         word="rVL;last stand",
-        title="[QP2模组] rVL 逆位双倍（顽抗 Last Stand）",
+        title="[QP2模组] rVL - Last Stand 顽抗 （逆位双倍垃圾）",
         text="启用 #困难模式\n受击倍率变为3倍\n14高场地，增加两个垃圾行洞位置预告\n垃圾易挖度锁定在一个很高的值，永远开启 #垃圾集中",
     },
     {
         word="rDH;damnation",
-        title="[QP2模组] rDH 逆位双洞（天谴 Damnation）",
+        title="[QP2模组] rDH - Damnation 天谴 （逆位双洞垃圾）",
         text="启用 #困难模式\n非T块不再判Spin，禁用攻击，需要挖垃圾行临时启用\n垃圾行为每行随机3~4个灰格，固定4行垃圾少了立刻出\n初始场地为12行棋盘垃圾行，启用 #垃圾行保护",
     },
     {
         word="rIN;the exile;exile",
-        title="[QP2模组] rIN 逆位隐形（流亡者 The Exile）",
+        title="[QP2模组] rIN - The Exile 流亡者 （逆位隐形）",
         text="启用 #困难模式\n自己放置的方块会隐形，垃圾行只能看到最浅层的三行，开局收系统3行垃圾",
     },
     {
         word="rAS;the warlock;warlock",
-        title="[QP2模组] rAS 逆位全旋（邪术师 The Warlock）",
+        title="[QP2模组] rAS - The Warlock 邪术师 （逆位全旋）",
         text="启用 #困难模式\n所有非Spin消除都视为消一并改名为VOID\n连续相同消除判定改为同行数Spin就算同名，直接罚20行结束游戏\nB2B×4时从4充能开始且B2B加伤提升到+2，消0行的Spin也加B2B有伤害\n开局收10行散垃圾，混乱度++，启用 #垃圾行保护\n【反机心】到800m但挖掘垃圾行数小于5时禁止获得经验",
     },
     {
         word="r2P;bleeding hearts;bleeding heart;rDP",
-        title="[QP2模组] r2P 逆位双人（流血之心 Bleeding Hearts）",
+        title="[QP2模组] r2P - Bleeding Hearts 流血之心 （逆位双人）",
         text="始于2025情人节的活动玩法，队友优先的Backfire，详细规则见 #QP2 完整文档",
     },
     {
         word="SB;snowball;snowball board",
-        title="[QP2模组] SB 雪球 （滚雪球 Snowball Board）",
+        title="[QP2模组] SB - Snowball Board 雪球场地",
         text="始于2024圣诞节的活动玩法，场地尺寸逐渐增加，详细规则见 #QP2 完整文档",
     },
     {
         word="PN;the fool;fool",
-        title="[QP2模组] PN 五连（愚者 The Fool）",
+        title="[QP2模组] rSB - Permafrost Board 永冻场地 （逆位雪球）",
         text="2025年愚人节活动玩法，五连块，详细规则见 #QP2 完整文档",
     },
     {
         word="rPN;a fool's errand;fool's errand;a fools errand;fools errand",
-        title="[QP2模组] rPN 逆位五连（愚蠢的徒劳 A Fool's Errand）",
+        title="[QP2模组] PN - Pentomino 五连 （愚者 The Fool）",
         text="2025年愚人节活动玩法，六连块，详细规则见 #QP2 完整文档",
     },
     {
         word="rSB;permafrost;permafrost board",
-        title="[QP2模组] rSB 逆位雪球（永冻场地 Permafrost Board）",
+        title="[QP2模组] rPN - A Fool's Errand 愚蠢的徒劳 （逆位五连）",
         text="2025年圣诞节活动玩法，在SB基础上强制asd和asp=0.3，详细规则见 #QP2 完整文档",
+    },
+    {
+        word="WC;workshop;workshop crafting;WS",
+        title="[QP2模组] WC - Workshop Crafting 玩具作坊 （匠人 The Craftsman）",
+        text="2026年圣诞节活动玩法，合成礼物来爬塔，详细规则见 #QP2 完整文档",
     },
 }
 ---@type Zict.Entry[]
