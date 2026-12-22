@@ -61,6 +61,11 @@ local utils={
         link="github.com/MrZ626/modern_tetris_cn_community",
     },
     {
+        word="io工具",
+        text="MrZ制作的一些TETR.IO相关工具",
+        link="https://github.com/MrZ626/some_tools_for_tetrio",
+    },
+    {
         word="茶站",
         text="teatube.cn",
     },
@@ -1640,7 +1645,7 @@ local extra_mode={
     {
         word="qp2;io qp2;qp;爬塔",
         title="TETR.IO QP2",
-        text="随开随打的第二代快速游戏，发送攻击升级 #推进器，在 #疲劳时间 前打败对手爬升高度达到天顶之塔的第 #十层 ！\n另见 #Surge #速通 #QP2 Mod #qp16/tl30 [用户名]",
+        text="随开随打的第二代快速游戏，发送攻击升级 #推进器，在 #疲劳时间 前打败对手爬升高度达到天顶之塔的第 #十层 ！\n另见 #Surge #速通 #QP2 Mod #qp16/tl30 [用户名] #io工具",
         link="github.com/MrZ626/modern_tetris_cn_community/blob/main/io_qp2_rule/full.md",
     },
     {
