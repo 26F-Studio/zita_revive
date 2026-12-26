@@ -15,7 +15,7 @@
     硬崩溃可能遗留系统临时文件；正常退出会清理，含令牌的请求头使用os.tmpname私有文件。
     按QQ群号配置播报类型；未单独配置的群使用公共配置，默认配置仅开启worldRecord。
     已单独配置的群省略的开关为false；全部关闭的群不启动监听。
-    公告每群限速、最多100条/5分钟，非gift同类型正文60秒内去重；单轮至少2条gift才播报，冷却10秒。
+    公告每群限速、最多100条/5分钟，同类型正文60秒内去重。
     断线保留游客令牌，重启从缓存恢复；签名/入口每次连接刷新，不缓存。
     缓存异常、验证码、拒绝或限流时停机，保留令牌，不自动清空或换游客；首次申请失败不自动再申请。
     令牌缓存是明文，权限由框架保存目录/系统umask决定，缓存文件名为qp_token.txt。
@@ -40,14 +40,13 @@ TABLE.updateMissing(param,{
     sendInterval=2, -- 每群最短发送间隔，1~3600秒
     filter_default={ -- 默认配置
         wr=true, -- 世界纪录
-        gift=false, -- 赠送会员
         share=false, -- 成绩分享
         chat=false, -- 聊天消息
         vip=false, -- 重要玩家加入/离开房间，在下方 viplist 中配置
     },
     filter={
         -- QQ群号；没写的项都按false处理。
-        -- [111111]={wr=true,gift=true},
+        -- [111111]={wr=true,share=true},
         -- [222222]={...},
     },
     viplist={}, -- 重要玩家名单
@@ -126,8 +125,6 @@ local function formatEvent(event)
         return typ,event.cur and
             ("逼近世界纪录！\n%s 正在挑战 %s\n当前 %s，WR %s"):format(event.user,event.mode,event.cur,event.old) or
             ("%s 打破了 %s 纪录！\n新WR %s，旧WR %s"):format(event.user,event.mode,event.new,event.old)
-    elseif typ=='gift' then
-        return typ,"有人在批量送会员"
     elseif typ=='chat' then
         return typ,event.user.."说："..event.text
     elseif typ=='share' then
@@ -157,16 +154,14 @@ local function enqueue(event)
     local typ,content=formatEvent(event)
     if not content or #content>16000 then return end
     local now=Time()
-    if typ~='gift' then
-        local key=typ..'\n'..content
-        if seen[key] and now-seen[key]<60 then return end
-        local count=0
-        for k,t in next,seen do
-            if now-t>=60 then seen[k]=nil else count=count+1 end
-        end
-        if count>=256 then seen={} end
-        seen[key]=now
+    local key=typ..'\n'..content
+    if seen[key] and now-seen[key]<60 then return end
+    local count=0
+    for k,t in next,seen do
+        if now-t>=60 then seen[k]=nil else count=count+1 end
     end
+    if count>=256 then seen={} end
+    seen[key]=now
     local text="[QP2] "..content
     for uid,D in next,groupSet do
         local S=SessionMap[uid]
@@ -201,16 +196,11 @@ local function update()
     end
 
     if not worker then return end
-    local giftCount=0
     for _=1,32 do
         local item=worker.channel:pop()
         if not item then break end
         if item.kind=='message' then
-            if type(item.text)=='table' and item.text.type=='gift' then
-                giftCount=giftCount+1
-            else
-                enqueue(item.text)
-            end
+            enqueue(item.text)
         elseif item.kind=='fatal' then
             LOG('warn','QP播报停止：'..tostring(item.text))
         elseif item.kind=='status' then
@@ -223,7 +213,6 @@ local function update()
             break
         end
     end
-    if giftCount>=2 and TASK.lock('qp2notify_gift',10) then enqueue{type='gift'} end
     if not worker then return end
     if not worker.thread:isRunning() and worker.channel:getCount()==0 then
         LOG('warn','QP监听线程已停止：'..tostring(worker.thread:getError() or '进程退出'))

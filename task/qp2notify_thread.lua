@@ -863,13 +863,6 @@ local function analyzeMessage(eventID,data)
                 }
             end
         end
-    elseif eventID==153 then
-        -- 送礼
-        return {
-            type='gift',
-            user=data.sender:upper(),
-            target=data.gift.target:upper(),
-        }
     end
     -- 其他（未知）
     -- return {
